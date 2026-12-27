@@ -1,0 +1,10 @@
+# Generated: harvest.py writes data/, build.py writes site/
+data/
+site/
+
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.env*
+.vercel/
