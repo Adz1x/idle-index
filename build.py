@@ -362,10 +362,10 @@ def methodology(con, day: str | None) -> str:
 <div class="card">
   <h3>Step 1 — measurement (exact)</h3>
   <p>Daily, for each storefront, we pull Apple's public iTunes top-chart feeds for
-  <b>Games (genre 6014)</b>: top free, top paid, and <b>top grossing</b>, 200 deep.
+  <b>Games (genre 6014)</b>: top free, top paid, and <b>top grossing</b>, {ix.CHART_DEPTH} deep (Apple's cap).
   A row is written only when an app actually appears. No interpolation, no filler.
   Latest capture: <b>{day or 'none yet'}</b>.</p>
-  <pre class="mono" style="overflow:auto">https://itunes.apple.com/&lt;cc&gt;/rss/topgrossingapplications/limit=200/genre=6014/json</pre>
+  <pre class="mono" style="overflow:auto">https://itunes.apple.com/&lt;cc&gt;/rss/topgrossingapplications/limit={ix.CHART_DEPTH}/genre=6014/json</pre>
 </div>
 
 <div class="card">
@@ -378,17 +378,17 @@ def methodology(con, day: str | None) -> str:
   <p>We then print the band <b>[x ÷ {ix.BAND_FACTOR}, x × {ix.BAND_FACTOR}]</b>.
   That band is the point: a rank-derived estimate is a direction, not a measurement.
   Sanity check — US rank 10 ≈ {money((ix.revenue_estimate(10, 'us') or {'point': 0})['point'])}/day,
-  rank 100 ≈ {money((ix.revenue_estimate(100, 'us') or {'point': 0})['point'])}/day,
-  rank 200 ≈ {money((ix.revenue_estimate(200, 'us') or {'point': 0})['point'])}/day.</p>
+  rank 100 ≈ {money((ix.revenue_estimate(100, 'us') or {'point': 0})['point'])}/day.</p>
 </div>
 
 <div class="card">
   <h3>Step 3 — which games count as "idle"</h3>
   <p>There is no idle category on the App Store, so inclusion is a scored judgement
-  and every app page shows its own reasoning string. Strong title signals
-  (idle, clicker, tycoon, incremental, afk) score 3; merge/simulator/factory/empire
-  score 1; description keywords (idle, prestige, offline progress, auto-battle…)
-  add up to 2. Threshold: {ix.MIN_SCORE}. Discovery also scans the free iTunes
+  and every app page shows its own reasoning string. A strong title word
+  (idle, clicker, incremental, afk) scores 3; a medium one (tycoon, merge, simulator,
+  factory, miner) scores 1. Gameplay loops found in the description (offline earnings,
+  prestige, auto-battle…) add up to 4, and signs of another genre subtract. Without a
+  loop, only "idle" or "afk" in the title gets a game in. Threshold: {ix.MIN_SCORE}. Discovery also scans the free iTunes
   search API for {len(ix.SEARCH_TERMS)} terms across the US storefront.</p>
 </div>
 
