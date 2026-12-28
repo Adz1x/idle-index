@@ -10,6 +10,11 @@ import sys
 
 import idleindex as ix
 
+# App Store titles include non-Latin characters; never crash on a cp1252 console.
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+
 # Taken from real App Store listings that were (wrongly) indexed at some point.
 TYCOON_SIMS = [  # (title, snippet) — management/strategy, NOT idle
     ("War Tycoon", "Build your army, raid enemy bases, research technology."),
